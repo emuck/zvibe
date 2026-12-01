@@ -154,7 +154,6 @@ docs/html/
 docs/latex/
 
 # Internal operator / process files — not part of public release
-CLAUDE.md
 docs/RELEASE_CHECKLIST.md
 
 # IDE and editor files

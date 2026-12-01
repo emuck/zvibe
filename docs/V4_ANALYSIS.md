@@ -214,7 +214,7 @@ stops at the right edge instead of wrapping input).
   clamped to rows-2; `docs/V4_DESIGN.md` has the current behavior.)
 - Minimum terminal width is 56 columns; maximum is `ZSCREEN_MAX_COLS` (80).
 
-## Adversarial review (Codex, 2026-10-22)
+## Review (2026-10-22)
 
 Findings that held up and were fixed:
 

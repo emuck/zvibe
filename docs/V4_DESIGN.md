@@ -2,9 +2,8 @@
 
 Companion to [V4_ANALYSIS.md](V4_ANALYSIS.md). This document is the plan for
 adding Z-machine V4 to the interpreter core once the Stage 1 screen layer passes
-on hardware. It was produced by two independent designs (one drafted
-separately from a Codex proposal), then an adversarial review in both directions.
-Where the two disagreed, the resolution is noted.
+on hardware. It was produced from two independent designs, each then reviewed
+against the other. Where the two disagreed, the resolution is noted.
 
 ## Decision: one parametrized core, one compile switch
 
@@ -148,7 +147,7 @@ each is a separate commit.
    refused. In a dual build a V3 story keeps its 128 KB limit, checked before
    any state is touched.
 
-   The adversarial review of this slice (two rounds, with Codex) also forced
+   Two rounds of review of this slice also forced
    real fixes that belong with it, because a configurable stack makes them
    reachable:
    - `delta_decode` copied a saved stack into `stack_mem` with no bound. It now
@@ -383,7 +382,7 @@ each is a separate commit.
      V3 build, by the earlier measurements), re-running the fuzzer until it is
      clean. Deliberately left out of the first V4 release; stories are treated as
      trusted input (see `SECURITY.md`).
-   - **Final review (Codex, three scoped passes over the SAM E51 firmware and saves, the web
+   - **Final review (three scoped passes over the SAM E51 firmware and saves, the web
      terminal, and the console and core changes).** Fixed: the SAM E51 save checksum (a shift sum
      that kept 32 bytes) is a CRC-32, a V4 save carries the story's identity, the Escape key and
      the column count on the SAM E51, the shared `story_data.c`; the console player could not
@@ -400,7 +399,7 @@ each is a separate commit.
      the screen (it restores the modes before the next output or key; the pty test cannot make
      the kernel stop its orphaned process group, so it checks the handler's effects, not a real
      stop).
-   - (Done) The tests Codex proposed for this slice: nested stream limits, `scan_table`
+   - (Done) The tests the review proposed for this slice: nested stream limits, `scan_table`
      variants, restart under the real ANSI layer, a dirty-terminal init, and a
      pseudo-terminal test of the player (which found and fixed a lost key after Escape).
 6. **Frontends.** Console: `zvibe_console` hands a V4 story on a terminal to the
@@ -514,7 +513,7 @@ each is a separate commit.
    equal areas, one per game and a write-ahead scratch. A save goes to the scratch and is read back, then to the game's area and is
    read back; at every start an interrupted copy is finished. Records carry a sequence number, CRCs of header and data, and a tag
    of the story (a CRC of the packing base, the story's dynamic memory). Why the scratch: a save that overwrites the old one in
-   place can lose both to a reset (found by an adversarial review; two records per game would have halved every area, which does not
+   place can lose both to a reset (found in review; two records per game would have halved every area, which does not
    leave a 7-game V3 menu room for the Restaurant's first save). A single-game firmware has a 8 KB area and an 8 KB scratch (it
    had 16 KB); a V3-only firmware is unchanged, byte for byte, and keeps its single record.
    **Verified.** On the host (`tests/host/test_save_store.c`, 187 checks, ASan and UBSan clean): a model of the SmartEEPROM that
@@ -530,13 +529,13 @@ each is a separate commit.
    **Found on the way.** The SmartEEPROM can leave a game's record unreadable after a write that a reset interrupted, and an
    identical re-save did not repair it while a save of different content did; it could not be reproduced once the board was left to
    finish its writes, and the cause is not established (it is why the save is read back and why the tests never reset the board
-   during a save). The first save after a reset takes 2 to 3 seconds. Codex's adversarial review (14 findings) led to the save
+   during a save). The first save after a reset takes 2 to 3 seconds. A review (14 findings) led to the save
    store, the explicit build modes, the config stamp (objects used to survive a changed story buffer), the linker flash limit
    (the size check used to run only in one recipe), the button at prompts, the probe that swallowed typing, stricter story
    validation and the generation id; two findings are documented limits: **changing the menu moves the save areas** (old saves are
    ignored, never misread), and the story tag is a CRC of the dynamic memory, so a modified story with the same dynamic memory
    and header fields would be accepted as the same story.
-   **Known limits (a second adversarial review).** Every save first finishes a copy still pending in the scratch; if that copy
+   **Known limits (a second review).** Every save first finishes a copy still pending in the scratch; if that copy
    fails again (the media refusing writes twice) the save goes on and reuses the scratch, so a cut during it can lose the pending
    save as well. Typing ahead during the terminal-size probe is kept up to 16 bytes (a longer escape candidate is kept up to 24);
    more is dropped, and a receive interrupt that fills the last free slot of the 256-byte ring between the pushback's check and
