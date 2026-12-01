@@ -14,7 +14,7 @@ scripts/zinfo.py story.z4 [more stories]
 |---|---|---|---|
 | Story size limit | 128 KB | 256 KB | Storage: flash/XIP (read in place) |
 | Dynamic + static limit | 64 KB | 64 KB | Same ceiling; real V4 games sit higher than typical V3 |
-| Dynamic memory (RAM) | 8 KB for Restaurant | unknown, see below | The binding constraint on the 32 KB targets |
+| Dynamic memory (RAM) | 8.5 KB for Restaurant | unknown, see below | The binding constraint on the 32 KB targets |
 | Object entry | 9 B | 14 B | Dynamic memory grows with object count |
 | Operands per instruction | 4 | 8 | +16 B of state |
 | Screen state | none | about 184 B (`zscreen`) | +0.2 KB RAM |

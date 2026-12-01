@@ -46,29 +46,42 @@ of interpreter pressure in one scripted playthrough:
 | Dynamic memory | Score, flags, object locations, randomized puzzle state, and transient buffers |
 | Stack and calls | Normal game routines plus explicit coverage hooks for uncommon opcodes |
 | Text output | Long room descriptions, multi-paragraph responses, status updates, and character output |
-| Randomness | Random puzzle values and turn-based behavior without requiring a fixed seed |
+| Randomness | A random panel code and random character behavior; the walkthrough needs no fixed seed |
 | Save/restore | State capture across object movement, score changes, globals, and active game state |
 | Embedded I/O | Scripted input, output matching, status-line behavior, and UART-friendly pacing |
 
-## Opcode Coverage
+## Opcode Checks in the Story
 
-Several Z-machine opcodes that conformance suites rarely exercise in context are
-covered by specific game mechanics:
+The story contains inline `@opcode` statements placed there to exercise the
+interpreter. The table describes Release 4 (serial 261130) as zVibe ships it.
+"Checked" means the restaurant tests fail if that one instruction misbehaves.
+This was measured by breaking each instruction in turn, at its own address
+only, in a modified interpreter.
 
-| Opcode | What exercises it |
-|--------|-------------------|
-| `@random` | Parking bay puzzle calls it four times: three for bay number generation, one for the `GenerateTargetBay()` distribution |
-| `@save` / `@restore` | Regression script validates a full round-trip: object locations, score, globals, and active game state survive |
-| `@sread` | Four distinct call sites: normal input, the `ScoreSub` press-to-continue pause, and two interactive listening steps in the Improbability Void |
-| `@storeb` / `@loadb` / `@print_char` | Panel code uses a hand-rolled display buffer built on these three opcodes directly |
-| `@show_status` | Status line validated throughout against current score and room name |
-| `@verify` | Story file checksum called at startup |
-| `@mod`, `@mul`, `@loadw` | Arithmetic and word-read paths exercised in puzzle state calculations |
-| `@not`, `@push`, `@pop`, `@nop` | Explicit coverage hooks present in the game source |
+| Opcode | Where in the game | Restaurant tests | What they notice |
+|--------|-------------------|------------------|------------------|
+| `@random` (three calls) | Panel code chosen at start | Checked by the stress test (first call broken) | Code differs from the one seed 1 gives (993) |
+| `@storeb`, `@loadb`, `@print_char` | `examine panel` writes the code to a byte buffer and prints it | Checked | The printed code is wrong, so the hatch stays shut |
+| `@mod` (two calls) | `enter NNN` splits the number into digits | Checked | The right code is refused |
+| `@push` | `enter NNN` | Checked | The stack is left unbalanced and play goes wrong |
+| `@verify` | `verify` command | Checked by the stress test | "Story file integrity: PASSED" is missing |
+| `@pop` | `enter NNN`, discards the pushed value | Run, not checked | A value left behind is discarded when the routine returns |
+| `@not` | `enter NNN` | Run, not checked | The game ignores the result |
+| `@loadw` (explicit) | `enter NNN` | Run, not checked | The game ignores the result |
+| `@show_status` | Every score award | Run, not checked | zVibe draws the status line itself; the opcode does nothing |
+| `@nop` | Routine that chooses the code | Run, not checked | No effect to observe |
+| `@sread` | Pause before the first score display and before the ending | Run by every script that reaches them | A pause that does not read a line upsets the script |
 
-The game was designed with this in mind. Coverage was intentional, not
-incidental: `ZMACHINE_COVERAGE.md` in the game source maps each opcode to its
-call sites and the in-game scenarios that exercise it.
+Czech checks the results of `push`, `pop`, `not` and `loadw`. Neither suite
+checks anything for `show_status` or `nop`.
+
+The rest of the game's opcodes (object tree, arithmetic, calls, branches, text)
+come from ordinary Inform and PunyInform code. A wrong result there shows up
+only if it changes the text or the course of a scripted run.
+
+The game repository's `ZMACHINE_COVERAGE.md` describes the checks from the
+author's side. Parts of it predate Release 4: the parking-bay puzzle with its
+`@mul` and fourth `@random` was replaced by a maze.
 
 ## Why It Complements Czech
 
@@ -87,16 +100,19 @@ short conformance run, but they often show up during a longer scripted story.
 
 ## Regression Scripts
 
-Restaurant has two main scripted uses in ZVibe:
+`make test-restaurant` runs four scripts:
 
 | Script | Purpose |
 |--------|---------|
-| `games/scripts/restaurant-script.txt` | Complete game walkthrough used for end-to-end regression |
-| `games/scripts/restaurant-stress-test.txt` | Extra command coverage for parser, object, and edge-case behavior |
+| `games/scripts/restaurant-text-check.txt` | Two text markers near the start |
+| `games/scripts/restaurant-script.txt` | Walkthrough to a 42-point win; also replayed on the hardware targets |
+| `games/scripts/restaurant-stress-test.txt` | The same route with extra parser, object and Guide commands and `verify`; fixed seed 1; must reach the win |
+| `games/scripts/restaurant-save-test.txt` | `save`, `restore` and `restart`, run on a temporary copy of the story |
 
-The walkthrough supports captured values, so randomized puzzle output can be
-read from the game and reused later in the script. This keeps the test realistic
-without forcing the interpreter to use a deterministic random seed.
+The walkthrough reads the random panel code from the game (`@capture`) and
+types it back, so it needs no fixed seed. The stress and save tests use seed 1.
+The stress script types the seed 1 code, so a new story release or a change to
+the random generator means updating it.
 
 ## Running It
 

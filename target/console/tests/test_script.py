@@ -5,7 +5,7 @@
 ZVibe Console Integration Test Runner
 
 Usage:
-  python test_script.py                   # restaurant: walkthrough + stress (both must pass)
+  python test_script.py                   # restaurant: text, walkthrough, stress, save/restore (all must pass)
   python test_script.py plunderedhearts   # download and test Plundered Hearts
   python test_script.py seastalker        # download and test Seastalker
 """
@@ -14,8 +14,10 @@ import sys
 import os
 import re
 import fcntl
+import shutil
 import subprocess
 import select
+import tempfile
 
 # --- Paths ------------------------------------------------------------------
 
@@ -49,8 +51,8 @@ RESTAURANT_TESTS = [
         "game":    os.path.join(RESTAURANT, "restaurant.z3"),
         "script":  os.path.join(SCRIPTS_DIR, "restaurant-script.txt"),
         "seed":    None,
-        "markers": ["your score is 42 of a possible 42", "*** you have won ***"],
-        "required_markers": [],
+        "markers": [],
+        "required_markers": ["your score is 42 of a possible 42", "*** you have won ***"],
         "forbidden_markers": [],
     },
     {
@@ -59,16 +61,44 @@ RESTAURANT_TESTS = [
         "script":  os.path.join(SCRIPTS_DIR, "restaurant-stress-test.txt"),
         "seed":    1,
         "markers": [],
-        "required_markers": [],
+        # Progress markers: without them a run that dies early passes.  The first
+        # three come from the story's opcode checks (@verify; @random, @storeb,
+        # @loadb and @print_char on the hatch panel; @mod and @loadw on its code).
+        "required_markers": [
+            "story file integrity: passed",
+            "three-digit code: 993",
+            "the hatch unseals",
+            "your score is 42 of a possible 42",
+            "*** you have won ***",
+        ],
         "forbidden_markers": [
+            "you have died",
             "unsupported opcode",
             "stack underflow",
             "division by zero",
             "abbreviation recursion not allowed",
             "segmentation fault",
-            "fatal",
+            "fatal error",
             "error:",
         ],
+    },
+    {
+        "name":    "restaurant — save, restore, restart",
+        "game":    os.path.join(RESTAURANT, "restaurant.z3"),
+        "script":  os.path.join(SCRIPTS_DIR, "restaurant-save-test.txt"),
+        "seed":    1,
+        "scratch_copy": True,   # the save file is written beside the story
+        "markers": [],
+        # score and turn count go back to the saved ones, then to the start
+        "required_markers": [
+            "game saved to",
+            "game restored from",
+            "your score is 3 of a possible 42, in 9 turns",     # before the restore
+            "your score is 0 of a possible 42, in 7 turns",     # restored: as saved
+            "restarting game",
+            "your score is 0 of a possible 42, in 0 turns",
+        ],
+        "forbidden_markers": ["unsupported opcode", "fatal error", "error:"],
     },
 ]
 
@@ -128,8 +158,11 @@ def script_has_captures(path):
         return any(line.strip().startswith("@capture") for line in f)
 
 
+GAME_OVER = b"RESTART, RESTORE or QUIT?"   # the story's prompt after a win or a death
+
+
 def read_until_prompt(proc, timeout_s=30):
-    """Read stdout until a '>' prompt or EOF/timeout. Returns accumulated text."""
+    """Read stdout until a '>' prompt, the end of the game or EOF/timeout. Returns accumulated text."""
     buf = bytearray()
     deadline = __import__("time").time() + timeout_s
     while True:
@@ -145,7 +178,7 @@ def read_until_prompt(proc, timeout_s=30):
             if not chunk:
                 break
             buf += chunk
-            if b"\n>" in buf:
+            if b"\n>" in buf or GAME_OVER in buf:
                 return buf.decode("utf-8", errors="replace")
     return buf.decode("utf-8", errors="replace")
 
@@ -209,12 +242,19 @@ def run_test_interactive(name, game, script, seed, markers, required_markers, fo
             last_response = read_until_prompt(proc, timeout_s=10)
             full_output += last_response
 
+            # Nothing more to play: waiting on the remaining commands would take
+            # many seconds each when a run dies early.
+            if GAME_OVER.decode() in last_response:
+                break
+
             if last_response and "\n>" not in last_response:
                 proc.stdin.write(b"\n")
                 proc.stdin.flush()
                 more = read_until_prompt(proc, timeout_s=3)
                 last_response += more
                 full_output += more
+                if GAME_OVER.decode() in more:
+                    break
 
         try:
             proc.stdin.close()
@@ -344,16 +384,20 @@ def run_restaurant_suite():
     passed = 0
     for t in RESTAURANT_TESTS:
         runner = run_test_interactive if script_has_captures(t["script"]) else run_test
-        if runner(
-            t["name"],
-            t["game"],
-            t["script"],
-            t["seed"],
-            t["markers"],
-            t["required_markers"],
-            t["forbidden_markers"],
-        ):
-            passed += 1
+        with tempfile.TemporaryDirectory(prefix="zvibe-restaurant-") as scratch:
+            game = t["game"]
+            if t.get("scratch_copy") and os.path.isfile(game):
+                game = shutil.copy(game, scratch)
+            if runner(
+                t["name"],
+                game,
+                t["script"],
+                t["seed"],
+                t["markers"],
+                t["required_markers"],
+                t["forbidden_markers"],
+            ):
+                passed += 1
     total = len(RESTAURANT_TESTS)
     print(f"\n{'═'*60}")
     if passed == total:

@@ -27,7 +27,7 @@ The script:
 
 | Game | Script | Commands | Ships with repo |
 |------|--------|----------|-----------------|
-| `restaurant` (default) | `restaurant-script.txt` | 212 | Yes |
+| `restaurant` (default) | `restaurant-script.txt` | 230 | Yes |
 | `plunderedhearts` | `plunderedhearts-script.txt` | 232 | No (auto-download) |
 | `seastalker` | `seastalker-script.txt` | 217 | No (auto-download) |
 

@@ -117,7 +117,7 @@ make help
 #### Individual Tests
 - `make test-split-memory` - Run split memory unit tests
 - `make test-czech` - Run Czech Z3 functionality test (uses `zvibe_minimal`)
-- `make test-restaurant` - Run Restaurant game-completion test (game ships with repo)
+- `make test-restaurant` - Run the Restaurant tests: text check, walkthrough, stress test, save/restore/restart (game ships with repo)
 - `make test-plundered` - Run Plundered Hearts test (downloads game file)
 - `make test-seastalker` - Run Seastalker test (downloads game file)
 

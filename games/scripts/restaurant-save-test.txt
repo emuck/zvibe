@@ -1,0 +1,38 @@
+wait
+.
+wait
+.
+wait
+.
+open satchel
+.
+get bundle
+.
+examine bundle
+.
+unfold towel
+.
+save
+.
+wrap towel
+.
+s
+.
+score
+.
+restore
+.
+score
+.
+look
+.
+restart
+.
+y
+.
+score
+.
+quit
+.
+y
+.

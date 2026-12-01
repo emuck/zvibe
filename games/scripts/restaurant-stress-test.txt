@@ -1,15 +1,22 @@
-.
 wait
 .
 wait
 .
 wait
+.
+examine panel
 .
 open satchel
 .
 get bundle
 .
-get filament
+examine bundle
+.
+unfold towel
+.
+wrap towel
+.
+verify
 .
 get guide
 .
@@ -63,12 +70,6 @@ yell
 .
 help
 .
-examine bundle
-.
-unfold towel
-.
-wrap towel
-.
 s
 .
 examine dust
@@ -115,6 +116,8 @@ examine starboard mandible
 .
 tie towel to mandible
 .
+get filament
+.
 tie filament to mandible
 .
 breathe through towel
@@ -137,15 +140,31 @@ s
 .
 open gown
 .
-take toothbrush
-.
 examine door
 .
 knock on door
 .
+take toothbrush
+.
 show thing to door
 .
 unlock door with thing
+.
+west
+.
+put toothbrush in thing
+.
+take tray
+.
+put red frob in tray
+.
+put green frob in tray
+.
+put big blue frob in tray
+.
+put small blue frob in tray
+.
+east
 .
 show card to door
 .
@@ -163,8 +182,6 @@ examine fjord
 .
 examine workbench
 .
-examine device
-.
 ask slartibartfast about norway
 .
 ask slartibartfast about planet
@@ -173,9 +190,17 @@ ask slartibartfast about device
 .
 give card to slartibartfast
 .
+show tray to slartibartfast
+.
+drop tray
+.
+take toothbrush from thing
+.
 e
 .
-give device to zaphod
+examine device
+.
+get screwdriver
 .
 pry device with screwdriver
 .
@@ -190,8 +215,6 @@ examine device
 examine zaphod
 .
 examine ford
-.
-give device to zaphod
 .
 clean device with toothbrush
 .
@@ -213,13 +236,29 @@ n
 .
 examine panel
 .
-enter 936
+take off towel
+.
+enter 993
 .
 n
 .
+take fluff
+.
 examine eddie
 .
-take fluff
+wait
+.
+wait
+.
+wait
+.
+wait
+.
+listen
+.
+listen to wail
+.
+n
 .
 examine ledger
 .
@@ -229,23 +268,15 @@ turn hourglass
 .
 show ledger to agrajag
 .
-hello eddie
+wait
+.
+wait
 .
 smell
 .
 examine shadow
 .
-examine maitre
-.
-ask maitre about zarquon
-.
-ask maitre about menu
-.
-ask maitre about marvin
-.
 e
-.
-ask henry for gargle blaster
 .
 examine stool
 .
@@ -253,31 +284,49 @@ examine barstool
 .
 examine henry
 .
-ask henry for gargle blaster
-.
-take glass
-.
-drink beer
-.
-give glass to henry
-.
-drink beer
-.
-give glass to henry
-.
-drink beer
-.
-give glass to henry
-.
-take beer
-.
 ask henry for sandwich
 .
 examine sandwich
 .
 smell sandwich
 .
+take off towel
+.
+drop all
+.
+s
+.
+examine concierge
+.
+ask concierge about zarquon
+.
+ask concierge about menu
+.
+ask concierge about marvin
+.
+examine tablecloth
+.
+examine cloth
+.
+ask concierge about olive
+.
+tell concierge about universe
+.
+s
+.
+take sticky glass
+.
 examine glass
+.
+smell glass
+.
+n
+.
+n
+.
+get fluff
+.
+take glass
 .
 w
 .
@@ -289,39 +338,25 @@ examine car
 .
 look
 .
-give sandwich to marvin
-.
-give beer to marvin
+ask marvin about ship
 .
 give fluff to marvin
 .
-examine glass
+give sticky glass to marvin
 .
-smell glass
+give olive to marvin
+.
+give glass to marvin
 .
 e
 .
 e
-.
-give glass to henry
-.
-taste gargle blaster
-.
-smell gargle blaster
-.
-examine gargle blaster
 .
 put gargle blaster in thing
-.
-take off towel
 .
 drop all
 .
 s
-.
-examine tablecloth
-.
-examine cloth
 .
 examine hotblack
 .
@@ -333,17 +368,13 @@ wait
 .
 get gargle blaster from thing
 .
+examine gargle blaster
+.
+smell gargle blaster
+.
 give gargle blaster to hotblack
 .
 give record to luther
-.
-n
-.
-w
-.
-w
-.
-ask marvin about ship
 .
 verbose
 .
@@ -357,36 +388,35 @@ xyzzy
 .
 frobozzle
 .
+n
+.
+w
+.
+w
+.
 se
+.
+e
+.
+d
+.
+w
+.
+d
+.
+w
+.
+d
+.
+d
 .
 look
 .
 examine ship
 .
-d
-.
-d
-.
-u
-.
-n
-.
-n
-.
-n
-.
-n
-.
 e
 .
-e
+score
 .
-e
-.
-e
-.
-examine ship
-.
-enter ship
-.
+enter nothing
 .

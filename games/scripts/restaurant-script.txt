@@ -12,8 +12,6 @@ open satchel
 .
 get bundle
 .
-get filament
-.
 examine bundle
 .
 unfold towel
@@ -38,6 +36,8 @@ ne
 .
 s
 .
+get filament
+.
 tie filament to mandible
 .
 breathe through towel
@@ -56,11 +56,33 @@ open gown
 .
 take toothbrush
 .
+west
+.
+put toothbrush in thing
+.
+take tray
+.
+put red frob in tray
+.
+put green frob in tray
+.
+put big blue frob in tray
+.
+put small blue frob in tray
+.
+east
+.
 show card to door
 .
 s
 .
 give card to slartibartfast
+.
+show tray to slartibartfast
+.
+drop tray
+.
+take toothbrush from thing
 .
 e
 .
@@ -136,11 +158,7 @@ s
 .
 ask concierge about olive
 .
-ask concierge about olive
-.
-ask concierge about olive
-.
-ask concierge about olive
+tell concierge about universe
 .
 s
 .

@@ -229,7 +229,7 @@ Tests run complete games with scripted input.
 - 368 individual tests
 
 **Game Completion Tests (individual targets):**
-- Restaurant: `make test-restaurant` — game ships with the repo, runs walkthrough + stress test
+- Restaurant: `make test-restaurant` — game ships with the repo; runs a text check, the walkthrough, the stress test and a save/restore/restart check
 - Plundered Hearts: `make test-plundered` — downloads game file, then runs full playthrough
 - Seastalker: `make test-seastalker` — downloads game file, then runs full playthrough
 
@@ -263,6 +263,7 @@ make test-unit test-integration
 | `games/scripts/restaurant-script.txt` | Restaurant walkthrough command input |
 | `games/scripts/restaurant-text-check.txt` | Restaurant text-regression markers |
 | `games/scripts/restaurant-stress-test.txt` | Restaurant stress-test command input |
+| `games/scripts/restaurant-save-test.txt` | Restaurant save, restore and restart command input |
 | `games/scripts/plunderedhearts-script.txt` | Plundered Hearts walkthrough command input |
 | `games/scripts/seastalker-script.txt` | Seastalker walkthrough command input |
 
