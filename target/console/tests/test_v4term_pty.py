@@ -102,6 +102,7 @@ class Session:
             self.proc.kill()
         except OSError:
             pass
+        self.wait_exit()        # reads while waiting: macOS holds an exiting process until its tty output is read
         self.proc.wait()
         os.close(self.master)
         os.close(self.slave)
