@@ -300,7 +300,7 @@ re-tuning the edge trim calculations in `Renderer.trim()`.
 
 ---
 
-## What Claude Code should NOT change
+## What not to change
 
 - The `Mapper` class and its public `observe(cmd, id, name)` method — tested.
 - The `normalizeDir()` function — the direction alias table is intentionally

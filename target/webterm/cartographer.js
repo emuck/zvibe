@@ -26,8 +26,8 @@
 
 /* ══════════════════════════════════════════════════════════
    ENGINE — pure logic, no DOM. Unit-testable in Node with no
-   browser shim. Preserve this block exactly — see "What Claude
-   Code should NOT change" in CARTOGRAPHER.md.
+   browser shim. Preserve this block exactly — see "What not
+   to change" in CARTOGRAPHER.md.
    ══════════════════════════════════════════════════════════ */
 // ENGINE-BEGIN
 

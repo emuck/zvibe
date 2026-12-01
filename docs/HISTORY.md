@@ -5,8 +5,7 @@ This document covers the project's development from May 2025 through its public 
 June 2026.
 
 The name comes from "vibe coding": an experiment to see how far hardware and software engineering
-background, combined with AI-assisted development, could take a non-trivial embedded systems
-project from scratch.
+background could take a non-trivial embedded systems project from scratch.
 
 ---
 
