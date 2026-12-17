@@ -35,8 +35,6 @@ nav a{color:var(--lo)} nav a.logo{color:var(--hi);font:700 17px var(--disp);lett
   background:repeating-linear-gradient(to bottom,var(--box) 0 7px,var(--box2) 7px 9px);
   box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15)}
 .cover{background:var(--ink);display:grid;grid-template-columns:1fr 1.15fr;gap:26px;padding:34px 30px}
-h1{font:700 clamp(58px,9vw,104px)/.95 var(--disp);color:var(--hi);letter-spacing:.02em}
-h1 span{color:var(--amber)}
 .tag{font:500 13px var(--mono);color:var(--amber);letter-spacing:.14em;text-transform:uppercase;margin:12px 0 18px}
 .strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 4px 0;color:#1d1b18;font:700 13px var(--disp);letter-spacing:.14em;text-transform:uppercase}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
@@ -87,6 +85,8 @@ pre i{color:var(--lo);font-style:normal}
 footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;font:400 11.5px/1.8 var(--mono);color:var(--lo)}
 .two.game{grid-template-columns:170px 1fr}
 @media(max-width:780px){.cover,.two,.two.game,.three{grid-template-columns:1fr}.cover{padding:24px 16px}nav a:not(.logo):not(.keep){display:none}}
+.masthead{background:var(--ink)}.masthead h1{line-height:0}.masthead img{display:block;width:100%;height:auto}
+.cover{align-items:center;padding-top:26px}.cover .tag{margin-top:0;font-size:15px}
 </style>
 </head>
 <body>
@@ -99,9 +99,9 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;font
 
 <header class="wrap">
   <div class="box">
+    <div class="masthead"><h1><img src="docs/assets/zvibe-hero.jpg" width="1100" height="668" alt="zVibe: stencil art of a child typing on a small computer"></h1></div>
     <div class="cover">
       <div>
-        <h1>z<span>VIBE</span></h1>
         <div class="tag">A Z-machine for small computers</div>
         <p>This is my passion project. I grew up in the 80s on an Apple IIe, playing text adventures. <i>The Hitchhiker's Guide to the Galaxy</i> is the one I remember most fondly; <i>Bureaucracy</i> was my nemesis. I always wanted to build the machine underneath them.</p>
         <p class="big">On a bit-serial RISC-V core in an FPGA, it plays a 128 KB story with 32 KB of system RAM, reading the story from flash.</p>
