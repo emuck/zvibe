@@ -105,7 +105,8 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;font
         <div class="tag">A Z-machine for small computers</div>
         <p>This is my passion project. I grew up in the 80s on an Apple IIe, playing text adventures. I loved <i>Hitchhiker's Guide</i>, lost to <i>Bureaucracy</i>, and always wanted to build the machine underneath.</p>
         <p class="big">On a bit-serial RISC-V core in an FPGA, it plays a 128 KB story with 32 KB of system RAM, reading the story from flash.</p>
-        <p>zVibe is a C interpreter for Infocom-format story files. It runs on a desktop, on a Cortex-M4 microcontroller, on a bit-serial RISC-V core inside an FPGA, and behind a web terminal.</p>
+        <p>zVibe is a C interpreter for Infocom-format story files. It also runs on desktops, a Cortex-M4 microcontroller and a web terminal.</p>
+        <p>The name: <i>z</i> for Z-machine, <i>vibe</i> for vibe coding. This was my introduction to AI-accelerated development, alongside my own software and FPGA design experience. The frontier models improved enormously over the life of the project.</p>
         <div class="btns">
           <a class="btn p" href="#build">Run it locally</a>
           <a class="btn" href="https://github.com/emuck/zvibe">Read the source</a>
@@ -136,9 +137,7 @@ She looks at you as if you were insane.
 <section id="why">
   <div class="k">Why this exists</div>
   <h2>An homage to a very good idea</h2>
-  <p>The computer I grew up on was an Apple IIe: 64 KB of RAM and a 5.25&Prime; floppy drive. Infocom's games ran on it and on many machines unlike it, and it took me a long time to appreciate how.</p>
-  <p>Infocom's answer was designed for something smaller still, an Apple II or TRS-80 with 32 KB and a single drive. Zork had grown up on a PDP-10 mainframe. To bring it home, Marc Blank and Joel Berez designed an imaginary computer, the Z-machine. The game was compiled for it, with a small interpreter written for each real one. Zork's story file was 77 KB, of which only 18 KB could ever change. That part stayed in RAM. The rest waited on a 140 KB floppy and was paged in when the game asked for it. Text was packed three five-bit characters to each two bytes.</p>
-  <p>zVibe is that design moved onto today's small hardware. I wanted to see how far it goes when flash takes the floppy's place and a microcontroller or an FPGA takes the Apple's.</p>
+  <p>My Apple IIe had 64 KB of RAM and a floppy drive. Infocom designed for even less: an Apple II or TRS-80 with 32 KB and one drive. To get Zork off its PDP-10 mainframe, Marc Blank and Joel Berez invented an imaginary computer, the Z-machine, and each real computer got a small interpreter. Only the part of the story that could change stayed in RAM. zVibe moves that design to today's small hardware, with flash in the floppy's place.</p>
   <figure tabindex="0">
     <svg viewBox="0 0 900 270" role="img" aria-label="Side by side: Infocom's 32 KB design kept Zork's 18 KB of changeable data in RAM and paged the rest from floppy; zVibe keeps the bundled story's 8,670 bytes in RAM and reads the rest from flash in place">
       <text class="t" x="0" y="18">1980 · Infocom's 32 KB design</text>
@@ -152,20 +151,19 @@ She looks at you as if you were insane.
       <rect class="ba" x="750" y="34" width="150" height="96" rx="4"/><text class="t" x="764" y="58">RAM, 32 KB</text><text x="764" y="82">8,670 B state</text><text class="s" x="764" y="102">+ buffers, stack</text><text class="s" x="764" y="118">no page loader</text>
       <text x="0" y="170">Keep what changes in RAM.</text><text class="s" x="0" y="190">the same in both</text>
       <text x="0" y="222">Fetch the rest on demand.</text><text class="s" x="0" y="242">they paged from disk; flash can be addressed directly</text>
-      <rect class="bg" x="480" y="158" width="420" height="88" rx="4"/><text class="t g" x="494" y="182">Where paging came back</text><text x="494" y="204">On the Arty, QSPI flash is slow enough that I added</text><text x="494" y="222">a 4 KB cache: 16-byte lines of firmware or story,</text><text x="494" y="240">fetched when needed. Infocom would recognise it.</text>
+      <rect class="bg" x="480" y="158" width="420" height="88" rx="4"/><text class="t g" x="494" y="182">Where paging came back</text><text x="494" y="204">On the Arty, QSPI flash is slow enough that I added</text><text x="494" y="222">a 4 KB cache: 16-byte lines of firmware or story,</text><text x="494" y="240">fetched when needed. Infocom would recognize it.</text>
     </svg>
     <figcaption>Infocom figures from <a href="https://www.filfre.net/2012/01/zil-and-the-z-machine/">ZIL and the Z-Machine</a> (The Digital Antiquarian). Their designers described the scheme themselves in <a href="http://mud.co.uk/richard/htflpism.htm">How to Fit a Large Program Into a Small Machine</a> (Blank and Galley, <i>Creative Computing</i>, July 1980).</figcaption>
   </figure>
-  <p>The project began in May 2025 as an experiment in how far my hardware and software background could take a non-trivial embedded system.</p>
-</section>
+  </section>
 
 <section>
   <div class="k">Credit where due</div>
-  <h2>Borrowed and built</h2>
-  <p>The starting point for the interpreter was Ryan C. Gordon's <a href="https://github.com/icculus/mojozork">mojozork</a>, a compact single-file version 3 interpreter for desktops that holds the whole story in RAM. zVibe is a substantial rewrite around a different memory model, for embedded targets. Its opcode logic and much of its structure still come from mojozork.</p>
+  <h2>Built and borrowed</h2>
+  <p>The interpreter started from Ryan C. Gordon's <a href="https://github.com/icculus/mojozork">mojozork</a>, a compact desktop interpreter that holds the whole story in RAM. zVibe is a substantial rewrite for embedded targets around a different memory model; much of the opcode logic is still mojozork's.</p>
   <div class="two">
-    <div class="card"><h3>Standing on</h3><p>mojozork (opcode core) · Olof Kindgren's SERV CPU, Servant SoC and RAM, and Servile bus mux · Alex Forencich's verilog-uart · Amir Karger's Czech suite · Inform 6 and PunyInform · vendor headers and flash primitives</p></div>
     <div class="card"><h3>Built here</h3><p>Split static/dynamic memory layer and the API adapted around it · QSPI execute-in-place reader and flash writer · block-RAM read cache · MAX10 flash controller · saves packed against the story, and the power-cut-safe store · version 4 and its screen layer · web terminal with auto-map · board test rigs</p></div>
+    <div class="card"><h3>Standing on</h3><p>Olof Kindgren's SERV CPU, Servant SoC and RAM, and Servile bus mux · Alex Forencich's verilog-uart · Amir Karger's Czech suite · Inform 6 and PunyInform · vendor headers and flash primitives</p></div>
   </div>
 </section>
 
@@ -218,7 +216,7 @@ She looks at you as if you were insane.
 <section id="boards">
   <div class="k">The hardware</div>
   <h2>A RISC-V computer built around one game</h2>
-  <p>On the FPGA boards there is no vendor CPU. The processor is <a href="https://github.com/olofk/serv">SERV</a>, a bit-serial RV32I core of roughly 200 LUTs that does its arithmetic one bit per clock. Around it: a Wishbone bus, a UART, a controller that executes firmware straight from flash, and a write path for saves. The flash controllers are my own SystemVerilog. So is the Arty's 4 KB direct-mapped read cache, added for speed: its sequential line fill lets the tools use block RAM instead of registers.</p>
+  <p>On the FPGA boards there is no vendor CPU. The processor is <a href="https://github.com/olofk/serv">SERV</a>, a bit-serial RV32I core of roughly 200 LUTs that does its arithmetic one bit per clock. Around it: a Wishbone bus, a UART, a controller that executes firmware straight from flash, and a write path for saves. The flash controllers and the Arty's read cache are my own SystemVerilog.</p>
   <figure tabindex="0">
     <svg viewBox="0 0 900 270" role="img" aria-label="Block diagram of the FPGA system on chip">
       <rect x="10" y="10" width="640" height="240" rx="6" fill="none" stroke="#776e5e" stroke-dasharray="6 4"/><text class="s" x="22" y="28">FPGA</text>
@@ -281,21 +279,20 @@ She looks at you as if you were insane.
 <section id="evidence">
   <div class="k">Enclosed: the case file</div>
   <h2>Evidence from the workbench</h2>
-  <p>Six problems found on the way, and what fixed them.</p>
   <div class="two">
     <article class="paper"><span class="ex">Exhibit A</span><h3>THE SAVE THAT WAS ALMOST RIGHT</h3><p>A save written after an earlier, larger one could come back after reset with its last bytes wrong. The SAM E51's emulated EEPROM did not keep a lone byte write, nor zero words at the end of a write over older data. The old checksum covered only the last 32 bytes and mostly hid it.</p><p class="fix">Fix: write whole words, pad with ones, end on a non-zero marker, flush once, and checksum the data with CRC-32. The newer menu and version 4 store checksums the header too.</p></article>
     <article class="paper"><span class="ex">Exhibit B</span><h3>THE BOARD WITH NO PULSE</h3><p>After a toolchain upgrade, the Arty bitstream built and loaded, and did nothing. No LED, no UART. The 100 MHz clock pin uses a standard that needs a voltage reference the board doesn't supply. The old tool filled it in silently; the new one did not.</p><p class="fix">Fix: one constraint line, <code>INTERNAL_VREF 0.675</code> on bank 34.</p></article>
-    <article class="paper"><span class="ex">Exhibit C</span><h3>OBJECT ZERO, AT THE MAILBOX</h3><p>My old nemesis got me again. <i>Bureaucracy</i> hung at <code>take mail</code> after you gave a stamp away. The game writes a property on object 0, which means "nothing". zVibe halted; other object opcodes could read through a null pointer.</p><p class="fix">Fix: treat object 0 as nothing everywhere, as Frotz does. Cost: 44 bytes of flash in the RISC-V version 3 build.</p></article>
-    <article class="paper"><span class="ex">Exhibit D</span><h3>NINE PICOSECONDS</h3><p>The 128 KB RAM design for the largest stories missed timing by 9 ps after routing.</p><p class="fix">Fix: post-route physical optimisation, run only when timing is not met. By default a build with negative setup slack now stops.</p></article>
+    <article class="paper"><span class="ex">Exhibit C</span><h3>OBJECT ZERO, AT THE MAILBOX</h3><p><i>Bureaucracy</i> beat me again: it hung at <code>take mail</code> after you gave a stamp away. The game writes a property on object 0, which means "nothing". zVibe halted; other object opcodes could read through a null pointer.</p><p class="fix">Fix: treat object 0 as nothing everywhere, as Frotz does. Cost: 44 bytes of flash in the RISC-V version 3 build.</p></article>
+    <article class="paper"><span class="ex">Exhibit D</span><h3>NINE PICOSECONDS</h3><p>The 128 KB RAM design for the largest stories missed timing by 9 ps after routing.</p><p class="fix">Fix: post-route physical optimization, run only when timing is not met. By default a build with negative setup slack now stops.</p></article>
     <article class="paper"><span class="ex">Exhibit E</span><h3>THE GARBLED ALPHABET</h3><p>On MAX10, the table that turns packed characters back into letters came out corrupted when read from flash, while instruction fetches were interleaved with data reads.</p><p class="fix">Fix: place that 79-byte table in RAM.</p></article>
-    <article class="paper"><span class="ex">Exhibit F</span><h3>WHAT 4 KB OF CACHE BOUGHT</h3><p>Uncached QSPI fetches made the Arty sluggish. With a 4 KB block-RAM cache of my own (and the QSPI clock divider going from 1 to 2), the median response in a 232-command <i>Plundered Hearts</i> replay went from 1.48 s to 0.55 s, 2.7× faster. The cached build used 702 more logic LUTs.</p><p class="fix">Measured on the board, February 2026.</p></article>
+    <article class="paper"><span class="ex">Exhibit F</span><h3>WHAT 4 KB OF CACHE BOUGHT</h3><p>Uncached QSPI fetches made the Arty sluggish. With a direct-mapped 4 KB cache, filled one word at a time so it fits in block RAM (and the QSPI clock divider going from 1 to 2), the median response in a 232-command <i>Plundered Hearts</i> replay went from 1.48 s to 0.55 s, 2.7× faster. The cached build used 702 more logic LUTs.</p><p class="fix">Measured on the board, February 2026.</p></article>
   </div>
 </section>
 
 <section>
   <div class="k">Version 4</div>
   <h2>Bigger stories, without taxing the small build</h2>
-  <p>Version 4 brings split screens, cursor control, single-key input and stories up to 256 KB, within what a board can hold: <i>Trinity</i>, <i>A Mind Forever Voyaging</i>, <i>Bureaucracy</i>. It is one core with one compile switch, <code>ZVIBE_ENABLE_V4</code>. Leave it off and the compiler removes the version 4 branches, so the small build contains none of them. Turn it on and the core handles both. Timed input and transcript streams are not supported.</p>
+  <p>Version 4 brings split screens, cursor control, single-key input and stories up to 256 KB, within what a board can hold: <i>Trinity</i>, <i>A Mind Forever Voyaging</i>, <i>Bureaucracy</i>. One compile switch, <code>ZVIBE_ENABLE_V4</code>, adds it; leave it off and the small build carries none of the code. Timed input and transcript streams are not supported.</p>
   <p>Original commercial Infocom story files are not bundled. Bring your own.</p>
 </section>
 
@@ -325,8 +322,8 @@ She looks at you as if you were insane.
   <div class="two game">
     <img src="docs/assets/restaurant-box.png" alt="Fan-made cover art for the bundled game" style="width:170px;border-radius:3px">
     <div>
-      <p>I needed a test story I could change and break, so it grew into a game of its own: a fan-made sequel to my favourite, <i>The Hitchhiker's Guide to the Galaxy</i>, drawing on Infocom's surviving source for the sequel they never released. Built with Inform 6 and PunyInform. 42 points.</p>
-      <p>The file is 131,072 bytes, the version 3 ceiling. It carries opcode checks of its own, so scripted play catches regressions in several of them.</p>
+      <p>I needed a test story I could change and break, so it grew into a game of its own: a fan-made sequel to <i>The Hitchhiker's Guide to the Galaxy</i>, drawing on Infocom's surviving source for the sequel they never released. Built with Inform 6 and PunyInform. 42 points.</p>
+      <p>It fills a version 3 story file and carries opcode checks of its own, so scripted play catches regressions in several of them.</p>
       <p><a href="https://github.com/emuck/zvibe/blob/main/docs/RESTAURANT_TEST_ENGINE.md">What the game tests, and what it doesn't →</a></p>
     </div>
   </div>
