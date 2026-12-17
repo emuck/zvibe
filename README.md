@@ -11,15 +11,16 @@ Z-machine version 3 interpreter for resource-constrained embedded systems, with 
 ## Description
 
 zVibe is a Z-machine v3 interpreter (with version 4 as a build option) written in C targeting microcontrollers
-and FPGA soft-cores. The Z-machine engine uses a 16KB static buffer; supported
-embedded targets require 32KB total RAM for firmware, engine, and stack. It uses a split memory model
+and FPGA soft-cores. The default version 3 build reserves a 16KB
+dynamic-memory buffer and runs on 32KB FPGA designs. It uses a split memory model
 that keeps only the dynamic portion of a story file in RAM while reading static
-content directly from flash, reducing working-set memory by ~90% compared to
-a conventional full-image interpreter. The same core library builds for desktop
+content directly from flash. In the original comparison the split took peak RAM from 160KB to about 25KB. It is an homage to how Infocom fit these games
+into 1980s home computers: keep what changes in RAM and fetch the rest on demand. The same core library builds for desktop
 (Linux, macOS, Windows), ARM Cortex-M4, and a SERV RISC-V soft-core on Intel
 MAX10 and Xilinx Arty S7-50 FPGAs.
 
-The Z-machine core is derived from prior work; attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+zVibe is a substantial rewrite of Ryan C. Gordon's [mojozork](https://github.com/icculus/mojozork) around a
+different memory model; attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ![ZVibe web terminal running The Restaurant at the End of the Universe](docs/assets/webterm-screenshot.png)
 *zVibe running in a webterm target*
@@ -28,7 +29,7 @@ The Z-machine core is derived from prior work; attribution in [THIRD_PARTY_NOTIC
 
 - **Z-machine v3, and v4 as a build option.** v3 is the last version where the full spec fits a static-allocation model, so it stays the default and is as small as it ever was. v4 (*Bureaucracy*, *Trinity*, *A Mind Forever Voyaging*) needs no undo or extended opcodes, so it is compiled in with `ZVIBE_ENABLE_V4=1`; a V3-only build contains none of it. V5 and later add undo, extended opcodes, and larger tables that strain the static-allocation model and are out of scope. See [docs/V4_DESIGN.md](docs/V4_DESIGN.md).
 - **Minimal RAM.** The interpreter must run on targets with 32KB of working memory.
-- **No heap allocation.** All state is statically sized; no `malloc` at runtime.
+- **No heap on embedded targets.** Embedded builds use fixed buffers; hosted frontends may allocate.
 - **Single C library.** Platform-specific code is isolated to thin HAL layers.
 - **Embeddable.** The core exposes a clean C API with callback-based I/O.
 
@@ -47,9 +48,10 @@ target/webterm/ Web terminal session layer and POSIX server
 | Target | Version 3 | Version 4 |
 |---|---|---|
 | Console (Linux, macOS) | yes | yes — full-screen terminal player |
-| Console (Windows) | yes | plain line mode only |
-| SAM E51 | yes | yes — single-game firmware (`make v4`), saves packed against the story |
-| RISC-V (MAX10, Arty S7-50) | yes | not yet |
+| Console (Windows) | yes | plain line mode only, in a custom build |
+| SAM E51 | yes | yes — single game (`make v4`) or a menu of V3 and V4 games (`make multi`) |
+| RISC-V, Arty S7-50 | yes | yes — firmware built for one story (*Bureaucracy* on a 64 KB design; *Trinity* and *AMFV* checked on 128 KB) |
+| RISC-V, MAX10 | yes | not yet |
 | Web terminal | yes | yes — screen drawn in the browser (`zterm.js`) |
 
 Memory layout at runtime:
@@ -129,7 +131,7 @@ and embedded target build procedures.
 ## Testing
 
 ```bash
-# Unit tests (memory subsystem, 133 assertions)
+# Unit tests
 cd target/console/tests && make test-unit
 
 # Z-machine opcode conformance (368 tests, bundled game)
@@ -171,7 +173,7 @@ the board (Czech gate, the small test stories, and *Bureaucracy* on a 64 KB desi
 
 **Active work:**
 - Regression suite expansion
-- Version 4 on the RISC-V targets (Arty runs it; MAX10 not started; larger stories and stack depth still to measure), and a multi-game SAM E51 V4 firmware
+- Version 4 on the RISC-V targets (Arty runs it; MAX10 not started; deep play in the larger stories and stack depth still to measure)
 
 **Out of scope:**
 - Z-machine v5 and later
@@ -191,7 +193,7 @@ See [NOTICE](NOTICE) for full texts.
 Good starting points — no embedded hardware required for most:
 
 - **New game walkthrough script** — add a `test_uart.py`-compatible replay for any v3 story file; extends hardware regression coverage across all targets
-- **Unit test coverage** — `test_split_memory.c` covers the memory abstraction layer; opcode dispatch, save format, and text decode have no unit tests yet
+- **Unit test coverage** — see `target/console/tests/`; more opcode and text-decode edge cases are welcome
 - **Console target improvements** — status line rendering, save file compatibility, platform edge cases
 - **New board port** — `docs/TARGETS.md` has a porting checklist; any target with 32 KB RAM and XIP-accessible flash is a candidate
 - **v4 on more targets** — the plan, the slices already done and the deferred items are in [docs/V4_DESIGN.md](docs/V4_DESIGN.md); the MAX10, more Arty V4 stories, and a phone keyboard for the web terminal are open
