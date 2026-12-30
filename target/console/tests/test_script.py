@@ -31,6 +31,14 @@ CATALOG_DIR  = os.path.join(GAMES_DIR, "catalog")
 SCRIPTS_DIR  = os.path.join(GAMES_DIR, "scripts")
 RESTAURANT   = CATALOG_DIR
 
+sys.path.insert(0, SCRIPTS_DIR)
+import spoiler   # the Restaurant scripts are stored wrapped (NAME.spoiler); this reads either form
+
+# What the Restaurant runs must print is part of the story, so it is wrapped too. A failing Restaurant
+# test names the marker by number and prints no transcript, unless ZVIBE_TEST_SPOILERS=1.
+EXPECT = spoiler.read_json(os.path.join(SCRIPTS_DIR, "restaurant-expect.json"))
+SHOW_SPOILERS = os.environ.get("ZVIBE_TEST_SPOILERS") == "1"
+
 # --- Test definitions -------------------------------------------------------
 
 RESTAURANT_TESTS = [
@@ -40,10 +48,7 @@ RESTAURANT_TESTS = [
         "script":  os.path.join(SCRIPTS_DIR, "restaurant-text-check.txt"),
         "seed":    1,
         "markers": [],
-        "required_markers": [
-            "you can also see a satchel (which is closed) here.",
-            "you open the pocket, revealing a toothbrush.",
-        ],
+        "required_markers": EXPECT["text_regression"],
         "forbidden_markers": [],
     },
     {
@@ -52,7 +57,7 @@ RESTAURANT_TESTS = [
         "script":  os.path.join(SCRIPTS_DIR, "restaurant-script.txt"),
         "seed":    None,
         "markers": [],
-        "required_markers": ["your score is 42 of a possible 42", "*** you have won ***"],
+        "required_markers": EXPECT["walkthrough"],
         "forbidden_markers": [],
     },
     {
@@ -62,15 +67,9 @@ RESTAURANT_TESTS = [
         "seed":    1,
         "markers": [],
         # Progress markers: without them a run that dies early passes.  The first
-        # three come from the story's opcode checks (@verify; @random, @storeb,
-        # @loadb and @print_char on the hatch panel; @mod and @loadw on its code).
-        "required_markers": [
-            "story file integrity: passed",
-            "three-digit code: 993",
-            "the hatch unseals",
-            "your score is 42 of a possible 42",
-            "*** you have won ***",
-        ],
+        # ones come from the story's opcode checks (@verify, @random, @storeb,
+        # @loadb, @print_char, @mod and @loadw).
+        "required_markers": EXPECT["stress"],
         "forbidden_markers": [
             "you have died",
             "unsupported opcode",
@@ -90,17 +89,38 @@ RESTAURANT_TESTS = [
         "scratch_copy": True,   # the save file is written beside the story
         "markers": [],
         # score and turn count go back to the saved ones, then to the start
-        "required_markers": [
-            "game saved to",
-            "game restored from",
-            "your score is 3 of a possible 42, in 9 turns",     # before the restore
-            "your score is 0 of a possible 42, in 7 turns",     # restored: as saved
-            "restarting game",
-            "your score is 0 of a possible 42, in 0 turns",
-        ],
+        "required_markers": EXPECT["save"],
         "forbidden_markers": ["unsupported opcode", "fatal error", "error:"],
     },
 ]
+
+def run_act_two_test():
+    """Version 4 build only: Act I into Act II to the 54-point ending, with a save and restore on the way.
+
+    The script is the Act I walkthrough followed by the Act II commands. Seed 1 always gives the
+    same door code (EXPECT["door_code"]). Blank lines in the Act II part answer the story's pauses, so it is played as it is.
+    The final quit answers the restart prompt.
+    """
+    act_one = "".join(line for line in spoiler.read_text(os.path.join(SCRIPTS_DIR, "restaurant-script.txt")).splitlines(True)
+                      if not line.startswith(("#", "@")))
+    act_two = spoiler.read_text(os.path.join(SCRIPTS_DIR, "restaurant-act2-script.txt"))
+    # The story's own checks (verify), as in the stress test, and a save and restore on the way.
+    edits = EXPECT["act2_edits"]
+    assert edits["verify_after"] in act_one and edits["save_after"] in act_two, "the Act I/II scripts no longer match the fixture"
+    act_one = act_one.replace(edits["verify_after"], edits["verify_after"] + "verify\n.\n", 1)
+    act_two = act_two.replace(edits["save_after"], edits["save_after"] + "save\nrestore\nlook\n", 1)
+
+    with tempfile.TemporaryDirectory(prefix="zvibe-restaurant-v4-") as scratch:
+        game = shutil.copy(os.path.join(CATALOG_DIR, "restaurant.z4"), scratch)  # the save goes beside it
+        script = os.path.join(scratch, "act-one-and-two.txt")
+        with open(script, "w") as f:
+            f.write(act_one.replace("{panel_code}", EXPECT["door_code"]) + act_two + "quit\ny\n")
+        return run_test(
+            "restaurant (version 4) — Act I and Act II walkthrough", game, script, 1, [],
+            EXPECT["act2"],
+            ["you have died", "unsupported opcode", "stack underflow", "fatal error", "error:"],
+        )
+
 
 OPTIONAL_GAMES = {
     "plunderedhearts": {
@@ -140,22 +160,20 @@ def parse_script(path):
     Comment lines (#) and blank lines are skipped.
     """
     steps = []
-    with open(path) as f:
-        for line in f:
-            stripped = line.strip()
-            if not stripped or stripped.startswith("#"):
-                continue
-            m = re.match(r"@capture\s+(\w+)\s+/(.+)/\s*$", stripped)
-            if m:
-                steps.append({"type": "capture", "name": m.group(1), "pattern": m.group(2)})
-            else:
-                steps.append({"type": "cmd", "text": stripped})
+    for line in spoiler.read_text(path).splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        m = re.match(r"@capture\s+(\w+)\s+/(.+)/\s*$", stripped)
+        if m:
+            steps.append({"type": "capture", "name": m.group(1), "pattern": m.group(2)})
+        else:
+            steps.append({"type": "cmd", "text": stripped})
     return steps
 
 
 def script_has_captures(path):
-    with open(path) as f:
-        return any(line.strip().startswith("@capture") for line in f)
+    return any(line.strip().startswith("@capture") for line in spoiler.read_text(path).splitlines())
 
 
 GAME_OVER = b"RESTART, RESTORE or QUIT?"   # the story's prompt after a win or a death
@@ -190,7 +208,7 @@ def run_test_interactive(name, game, script, seed, markers, required_markers, fo
     print(f"{'─'*60}")
 
     for path, label in [(game, "game"), (script, "script")]:
-        if not os.path.isfile(path):
+        if not (spoiler.exists(path) if label == "script" else os.path.isfile(path)):
             print(f"  FAIL  {label} not found: {path}")
             return False
 
@@ -275,9 +293,10 @@ def run_test_interactive(name, game, script, seed, markers, required_markers, fo
             print(f"  FAIL  forbidden marker found: {marker}")
             return False
 
-    for marker in required_markers:
+    for n, marker in enumerate(required_markers, 1):
         if marker.lower() not in lower:
-            print(f"  FAIL  required marker not found: {marker}")
+            hide = name.startswith("restaurant") and not SHOW_SPOILERS
+            print(f"  FAIL  required marker {n} of {len(required_markers)} not found" + ("" if hide else f": {marker}"))
             return False
 
     if required_markers:
@@ -309,23 +328,23 @@ def run_test(name, game, script, seed, markers, required_markers, forbidden_mark
     print(f"{'─'*60}")
 
     for path, label in [(game, "game"), (script, "script")]:
-        if not os.path.isfile(path):
+        if not (spoiler.exists(path) if label == "script" else os.path.isfile(path)):
             print(f"  FAIL  {label} not found: {path}")
             return False
 
-    cmd = [ZVIBE]
-    if seed is not None:
-        cmd += ["-r", str(seed)]
-    cmd += ["-s", script, game]
-
     try:
-        result = subprocess.run(
-            cmd,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=120,
-        )
+        with spoiler.plain_file(script) as plain:          # the console reads a plain file
+            cmd = [ZVIBE]
+            if seed is not None:
+                cmd += ["-r", str(seed)]
+            cmd += ["-s", plain, game]
+            result = subprocess.run(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=120,
+            )
     except subprocess.TimeoutExpired:
         print("  FAIL  timed out after 120s")
         return False
@@ -333,27 +352,31 @@ def run_test(name, game, script, seed, markers, required_markers, forbidden_mark
     text = result.stdout.decode("utf-8", errors="replace")
     lower = text.lower()
 
-    if result.returncode != 0:
-        print(f"  FAIL  process exited with code {result.returncode}")
+    hide = name.startswith("restaurant") and not SHOW_SPOILERS   # no story text in the log
+
+    def tail():
+        if hide:
+            print("        (transcript hidden: it is a spoiler; set ZVIBE_TEST_SPOILERS=1 to see it)")
+            return
         for line in text.strip().splitlines()[-8:]:
             if line.strip():
                 print(f"        {line}")
+
+    if result.returncode != 0:
+        print(f"  FAIL  process exited with code {result.returncode}")
+        tail()
         return False
 
     for marker in forbidden_markers:
         if marker.lower() in lower:
             print(f"  FAIL  forbidden marker found: {marker}")
-            for line in text.strip().splitlines()[-8:]:
-                if line.strip():
-                    print(f"        {line}")
+            tail()
             return False
 
-    for marker in required_markers:
+    for n, marker in enumerate(required_markers, 1):
         if marker.lower() not in lower:
-            print(f"  FAIL  required marker not found: {marker}")
-            for line in text.strip().splitlines()[-8:]:
-                if line.strip():
-                    print(f"        {line}")
+            print(f"  FAIL  required marker {n} of {len(required_markers)} not found" + ("" if hide else f": {marker}"))
+            tail()
             return False
 
     if required_markers:
@@ -399,6 +422,9 @@ def run_restaurant_suite():
             ):
                 passed += 1
     total = len(RESTAURANT_TESTS)
+    if os.environ.get("EXPECT_V4") == "1":
+        total += 1
+        passed += run_act_two_test()
     print(f"\n{'═'*60}")
     if passed == total:
         print(f"  ALL TESTS PASSED  ({passed}/{total})")

@@ -267,11 +267,12 @@ test-czech-v4: ensure-binaries
 	@echo "Running Czech V4 conformance test..."
 	./test_czech_v4.sh
 
-# The V4 terminal player on a pseudo-terminal (keys, Escape, Ctrl-C, long lines). Builds a
-# V4 console in ../build_v4; needs python3.
+# The V4 terminal player on a pseudo-terminal (keys, Escape, Ctrl-C, long lines), and the
+# screen of Restaurant's Act II on it. Builds a V4 console in ../build_v4; needs python3.
 test-v4term:
 	@$(MAKE) --no-print-directory -C .. BUILD_DIR=build_v4 EXTRA_CFLAGS=-DZVIBE_ENABLE_V4=1 >/dev/null
 	python3 test_v4term_pty.py
+	python3 test_v4term_restaurant.py
 
 # V4 story on the plain (non-tty) console path; needs the V4 console build.
 test-v4-plain:

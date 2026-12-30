@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Version 2.2.0, in preparation.
+
 ### Added
+- `games/catalog/restaurant.z4` (Release 12, serial 261226): The Restaurant at the End of the Universe with Act II, five chapters
+  after the Act I ending, scored out of 54. Version 4 builds only. The file is 262,144 bytes, the whole version 4 limit.
+  `make validate-v4` plays both acts to the 54-point ending, with a save and restore on the way, and
+  `target/console/tests/test_v4term_restaurant.py` plays Act II in the full-screen player on a pseudo-terminal and checks the
+  screen: a title card (centred, bold and underlined, waiting for a key), the two-row status area, and a
+  form with the text scrolling under it. A script run flattens the upper window, so only this test sees those.
+- The Restaurant test scripts are complete walkthroughs, so they are now stored as compressed, base64-encoded `games/scripts/restaurant-*.spoiler`
+  files, which the test tools decode as they read. `games/scripts/spoiler.py` shows, decodes and encodes them. This stops anyone reading a
+  solution by accident; it is not secrecy.
 - `zvibe_minimal` saves and restores (it could not before): `save` writes `<story>.sav` beside the story, named as the console
   player names it, so either player restores the other's save; a missing, damaged or unwritable file is refused with a message
   and the game goes on; a game's RESTART works too. It grows by 4.8 KB (31,616 to 36,392 bytes). Test:
@@ -59,6 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it failed (no save, damaged, another story, unavailable).
 
 ### Fixed
+- The console and minimal players stop when their input runs out. If the last line read was blank, or there was no input at
+  all, they read empty lines for ever and a redirected output file grew without limit. Test:
+  `target/console/tests/test_end_of_input.sh` (part of `make test-integration`).
 - A save file with a wild program counter or base pointer is refused by the core's restore (the base pointer indexes the stack
   unchecked, so a hand-edited save could reach outside it); the frames on the stack are still trusted. The console and minimal
   players wrote one byte past their save-file-name buffer for a story path of exactly the buffer's length ending in `.z3`

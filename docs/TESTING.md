@@ -42,7 +42,8 @@ dimension validation.
 ### V4 screen and stream opcodes
 
 **Files:** `test_v4_ops.c` (169 checks), `test_screen_v4.c` (142 checks),
-`test_restart_screen.c` (91), `test_v4term_pty.py` (29), `test_v4_plain.sh`,
+`test_restart_screen.c` (91), `test_v4term_pty.py` (29), `test_v4term_restaurant.py` (26),
+`test_v4_plain.sh`,
 `vt100_emu.h`, `data/v4screen.inf` / `v4screen.z4`, `data/v4keys.inf` / `v4keys.z4`.
 
 `test_v4_ops.c` drives the V4-only opcodes (erase, cursor, text style, buffer
@@ -65,7 +66,13 @@ selected. `test_v4term_pty.py` runs the full-screen player on a real pseudo-term
 (`make test-v4term`): Return, Delete (8) from DEL and Ctrl-H, a lone Escape, Escape and
 another key arriving together (neither lost), cursor keys in both encodings, escape
 sequences with no key dropped whole, line editing, a line longer than the screen, and
-that Ctrl-C and a normal exit leave the terminal modes as they were. `test_v4_plain.sh`
+that Ctrl-C and a normal exit leave the terminal modes as they were. `test_v4term_restaurant.py`
+plays Restaurant's Act II in the same player and checks the screen through a small VT100 model: a title
+card (title and subtitle centred, bold and underlined, waiting for a key), the two-row status area
+(redrawn without leftovers when the text gets shorter), the word-wrapped story text under it, and a
+seven-row form with the lower text scrolling beneath. The story is played to just before each place with the script runner and
+restored (the save file is the same for both players); the last step is played live, because a story that splits the
+screen itself must be the one to do it. `test_v4_plain.sh`
 covers a V4 story on the plain path (piped keys, script lines, no escapes; Return is key 13, not
 10). Each was checked by reintroducing the bug it guards against.
 
@@ -229,7 +236,7 @@ Tests run complete games with scripted input.
 - 368 individual tests
 
 **Game Completion Tests (individual targets):**
-- Restaurant: `make test-restaurant` — game ships with the repo; runs a text check, the walkthrough, the stress test and a save/restore/restart check
+- Restaurant: `make test-restaurant` — game ships with the repo; runs a text check, the walkthrough, the stress test and a save/restore/restart check (a V4-enabled build adds the Act II walkthrough of `restaurant.z4`)
 - Plundered Hearts: `make test-plundered` — downloads game file, then runs full playthrough
 - Seastalker: `make test-seastalker` — downloads game file, then runs full playthrough
 
@@ -260,10 +267,10 @@ make test-unit test-integration
 |--------|---------|
 | `target/console/tests/test_czech.sh` | Z-machine conformance — runs as part of `make test-integration` |
 | `target/console/tests/test_script.sh` | Game-completion runner (wraps `test_script.py`) — restaurant in default run; plundered/seastalker via individual targets |
-| `games/scripts/restaurant-script.txt` | Restaurant walkthrough command input |
-| `games/scripts/restaurant-text-check.txt` | Restaurant text-regression markers |
-| `games/scripts/restaurant-stress-test.txt` | Restaurant stress-test command input |
-| `games/scripts/restaurant-save-test.txt` | Restaurant save, restore and restart command input |
+| `games/scripts/restaurant-script.spoiler` | Restaurant walkthrough command input |
+| `games/scripts/restaurant-text-check.spoiler` | Restaurant text-regression markers |
+| `games/scripts/restaurant-stress-test.spoiler` | Restaurant stress-test command input |
+| `games/scripts/restaurant-save-test.spoiler` | Restaurant save, restore and restart command input |
 | `games/scripts/plunderedhearts-script.txt` | Plundered Hearts walkthrough command input |
 | `games/scripts/seastalker-script.txt` | Seastalker walkthrough command input |
 
@@ -280,17 +287,23 @@ directives for handling random game elements (e.g., randomized puzzle codes):
 | `{name}` | Substitute a previously captured value into a command |
 | `# comment` | Comment — skipped by the test harness |
 
-Example from `restaurant-script.txt`:
+Example of a capture:
 ```
-examine panel
-@capture panel_code /code:\s*(\d+)/
+examine widget
+@capture widget_code /code:\s*(\d+)/
 .
-enter {panel_code}
+enter {widget_code}
 ```
+
+The Restaurant scripts are complete walkthroughs, so they are stored wrapped
+(`restaurant-*.spoiler`: compressed and base64-encoded) and the test tools decode
+them as they read. `python3 games/scripts/spoiler.py show FILE` prints one,
+`decode` writes a plain `.txt` beside it (git ignores those) and `encode` wraps an
+edited one. This only guards against reading a solution by accident.
 
 Scripts without directives (Plundered Hearts, Seastalker) work as plain command
 lists and are fully backward compatible. The restaurant walkthrough uses
-`@capture` to handle the randomized panel code, allowing it to run with any
+`@capture` to handle the randomized code, allowing it to run with any
 random seed — no deterministic seed required.
 
 ## Adding Regression Tests

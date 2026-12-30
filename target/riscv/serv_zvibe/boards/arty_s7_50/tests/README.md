@@ -27,7 +27,7 @@ The script:
 
 | Game | Script | Commands | Ships with repo |
 |------|--------|----------|-----------------|
-| `restaurant` (default) | `restaurant-script.txt` | 230 | Yes |
+| `restaurant` (default) | `restaurant-script.spoiler` | 230 | Yes |
 | `plunderedhearts` | `plunderedhearts-script.txt` | 232 | No (auto-download) |
 | `seastalker` | `seastalker-script.txt` | 217 | No (auto-download) |
 
@@ -71,7 +71,7 @@ two directives for handling random game elements:
 - `.` lines — Z-machine no-ops used as turn separators
 
 Scripts without directives (Plundered Hearts, Seastalker) work as plain command lists.
-See `games/scripts/restaurant-script.txt` for an example using `@capture`.
+See the Script Format section of `docs/TESTING.md` for an example using `@capture`.
 
 ## Expected Output
 

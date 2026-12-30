@@ -34,6 +34,8 @@ CONTINUE_PROMPT = "[Press RETURN or ENTER to continue.]"
 
 REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "../.."))
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SCRIPTS_DIR)
+import spoiler   # the Restaurant scripts are stored wrapped (NAME.spoiler)
 
 # ---------------------------------------------------------------------------
 # Game registry
@@ -82,16 +84,15 @@ def parse_script(path):
       {"type": "capture", "name": "...", "pattern": "..."}
     """
     steps = []
-    with open(path) as f:
-        for line in f:
-            stripped = line.strip()
-            if not stripped or stripped.startswith("#"):
-                continue
-            m = re.match(r"@capture\s+(\w+)\s+/(.+)/\s*$", stripped)
-            if m:
-                steps.append({"type": "capture", "name": m.group(1), "pattern": m.group(2)})
-            else:
-                steps.append({"type": "cmd", "text": stripped})
+    for line in spoiler.read_text(path).splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        m = re.match(r"@capture\s+(\w+)\s+/(.+)/\s*$", stripped)
+        if m:
+            steps.append({"type": "capture", "name": m.group(1), "pattern": m.group(2)})
+        else:
+            steps.append({"type": "cmd", "text": stripped})
     return steps
 
 
@@ -203,7 +204,7 @@ def run_game_test(ser, game_config, output_dir, save_test=False,
     script_path = game_config["script"]
     log_path = os.path.join(output_dir, f"{game_name}_uart_test_output.log")
 
-    if not os.path.exists(script_path):
+    if not spoiler.exists(script_path):
         print(f"[ERROR] Script not found: {script_path}")
         sys.exit(1)
 
@@ -228,7 +229,7 @@ def run_game_test(ser, game_config, output_dir, save_test=False,
     intro, got_prompt = wait_for_prompt(ser, timeout_s=60)
     if not got_prompt:
         print("[ERROR] No game prompt within 60 s of reset")
-        if intro.strip():
+        if intro.strip() and not spoiler.is_wrapped(script_path):      # a wrapped script's story is a spoiler
             print(f"[debug] Received: {repr(intro[:300])}")
         sys.exit(1)
     print("[ok] Game reset complete, starting script")
@@ -302,7 +303,8 @@ def run_game_test(ser, game_config, output_dir, save_test=False,
                         print_progress(cmd_count, cmd_count)
                         break
                 else:
-                    print(f"\n[ERROR] No prompt after '{command}' (inactivity timeout)")
+                    shown = "the command" if spoiler.is_wrapped(script_path) else f"'{command}'"
+                    print(f"\n[ERROR] No prompt after {shown} (command {cmd_idx}, inactivity timeout)")
                     sys.exit(1)
                 break
 
