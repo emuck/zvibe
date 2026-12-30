@@ -22,7 +22,8 @@ static void output_func(const char *text, size_t length) {
     fflush(stdout);
 }
 
-static size_t read_input(char *buffer, size_t max_length) {
+/* Read one line. Returns 0 at the end of input: the player then stops. */
+static int read_input(char *buffer, size_t max_length) {
     fflush(stdout);
 
     if (fgets(buffer, (int)max_length, stdin) == NULL) {
@@ -32,10 +33,9 @@ static size_t read_input(char *buffer, size_t max_length) {
     size_t len = strlen(buffer);
     if (len > 0 && buffer[len - 1] == '\n') {
         buffer[len - 1] = '\0';
-        len--;
     }
 
-    return len;
+    return 1;
 }
 
 #if ZVIBE_ENABLE_SAVE_RESTORE
@@ -156,12 +156,8 @@ int main(int argc, char *argv[]) {
         zvibeResult result = zvibe_run(ctx);
         
         if (result == ZVIBE_WAIT_FOR_INPUT) {
-            size_t input_len = read_input(input_buffer, sizeof(input_buffer));
-            if (input_len > 0 || strlen(input_buffer) == 0) {
-                zvibe_input(ctx, input_buffer);
-            } else {
-                break;
-            }
+            if (!read_input(input_buffer, sizeof(input_buffer))) break;
+            zvibe_input(ctx, input_buffer);
         } else if (result == ZVIBE_GAME_FINISHED) {
             break;
 #if ZVIBE_ENABLE_SAVE_RESTORE

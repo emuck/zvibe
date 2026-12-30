@@ -214,6 +214,9 @@ static void output_callback(const char *text, size_t length) {
     }
 }
 
+/* Set when stdin has nothing left; the game loop then stops the player */
+static int input_ended = 0;
+
 /* Read command from script file */
 static size_t read_script_input(char *buffer, size_t max_length) {
     if (!buffer || max_length == 0 || max_length > INT_MAX || 
@@ -285,6 +288,7 @@ static size_t read_simple_input(char *buffer, size_t max_length) {
     }
     
     if (max_length > INT_MAX || fgets(buffer, (int)max_length, stdin) == NULL) {
+        input_ended = 1;
         return 0;
     }
     
@@ -625,12 +629,9 @@ int main(int argc, char *argv[]) {
                 fflush(stdout);
                 if (!script_mode)
                     draw_status_line();
-                size_t input_len = input_callback(input_buffer, sizeof(input_buffer));
-                if (input_len > 0 || strlen(input_buffer) == 0) {
-                    zvibe_input(ctx, input_buffer);
-                } else {
-                    goto cleanup;
-                }
+                input_callback(input_buffer, sizeof(input_buffer));
+                if (input_ended) goto cleanup;
+                zvibe_input(ctx, input_buffer);
                 break;
             }
                 
