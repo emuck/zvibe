@@ -27,13 +27,26 @@
       "id": "restaurant",
       "name": "Restaurant",
       "filename": "restaurant.z3",
-      "size": 131072,
-      "release": 4,
-      "serial": "261130",
+      "size": 130048,
+      "release": 12,
+      "serial": "261226",
       "tags": [
         "original"
       ],
       "default": true
+    },
+    {
+      "id": "restaurant-v4",
+      "name": "Restaurant, Act II",
+      "filename": "restaurant.z4",
+      "size": 262144,
+      "release": 12,
+      "serial": "261226",
+      "tags": [
+        "original",
+        "v4"
+      ],
+      "exclude": true
     },
     {
       "id": "amfv-first",

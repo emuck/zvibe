@@ -197,6 +197,7 @@ save.dat
 !games/catalog/czech.z4
 !target/console/tests/data/v4screen.z4
 !games/catalog/restaurant.z3
+!games/catalog/restaurant.z4
 
 # Vendor files (should not be in open source repo)
 **/qflexpress.v

@@ -39,8 +39,10 @@ games/
 │   ├── czech.z4      # Czech conformance test suite, V4
 │   ├── CZECH-NOTICE.txt  # Czech's license notice: ship it with any distribution containing Czech
 │   ├── CZECH-README.txt  # upstream Czech README, unchanged
-│   └── restaurant.z3 # Original work, ships with the repo
-├── scripts/          # Recorded command scripts for automated testing
+│   ├── restaurant.z3 # Original work, ships with the repo
+│   └── restaurant.z4 # The same with Act II, version 4 builds only
+├── scripts/          # Recorded command scripts for automated testing (Restaurant's are
+│                     # spoiler-wrapped .spoiler files; see scripts/spoiler.py)
 ├── game_builder/     # Cross-target build library (Python)
 ├── registry.json     # Game catalog and target flash budgets
 ├── game_manager.py   # Interactive TUI for game selection and building

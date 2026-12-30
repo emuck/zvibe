@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>zVibe — a Z-machine for small computers</title>
 <meta name="description" content="A passion project: a Z-machine interpreter for microcontrollers and FPGA soft-cores. Story text stays in flash, game state lives in RAM, and saves are tested against power cuts.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="zVibe: a Z-machine for small computers">
+<meta property="og:description" content="Plays Infocom-format stories from flash on a bit-serial RISC-V core with 32 KB of RAM. Also a Cortex-M4, desktops and a web terminal.">
+<meta property="og:url" content="https://emuck.github.io/zvibe/">
+<meta property="og:image" content="https://emuck.github.io/zvibe/docs/assets/zvibe-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Stencil art of a child typing on a small computer beside an orange speech bubble reading > zVIBE">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -115,7 +124,7 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;font
       <div class="term" aria-label="Abridged transcript of the bundled game">
         <div class="bar"><span>On the Ramp</span><span>Score: 0  Moves: 2</span></div>
         <div class="scr">THE RESTAURANT AT THE END OF THE UNIVERSE
-Release 4 / Serial number 261130
+Release 12 / Serial number 261226
 
 You are on the ramp leading from the starship Heart of Gold down to the surface of the legendary lost planet of Magrathea, which isn't. Beside the hatchway entrance above you, a small code panel glows.
 
@@ -139,7 +148,7 @@ She looks at you as if you were insane.
   <h2>An homage to a very good idea</h2>
   <p>My Apple IIe had 64 KB of RAM and a floppy drive. Infocom designed for even less: an Apple II or TRS-80 with 32 KB and one drive. To get Zork off its PDP-10 mainframe, Marc Blank and Joel Berez invented an imaginary computer, the Z-machine, and each real computer got a small interpreter. Only the part of the story that could change stayed in RAM. zVibe moves that design to today's small hardware, with flash in the floppy's place.</p>
   <figure tabindex="0">
-    <svg viewBox="0 0 900 270" role="img" aria-label="Side by side: Infocom's 32 KB design kept Zork's 18 KB of changeable data in RAM and paged the rest from floppy; zVibe keeps the bundled story's 8,670 bytes in RAM and reads the rest from flash in place">
+    <svg viewBox="0 0 900 270" role="img" aria-label="Side by side: Infocom's 32 KB design kept Zork's 18 KB of changeable data in RAM and paged the rest from floppy; zVibe keeps the bundled story's 8,652 bytes in RAM and reads the rest from flash in place">
       <text class="t" x="0" y="18">1980 · Infocom's 32 KB design</text>
       <rect class="bx" x="0" y="34" width="190" height="96" rx="4"/><text class="t" x="14" y="58">5.25&#8243; floppy, 140 KB</text><text x="14" y="82">interpreter</text><text x="14" y="102">story file, 77 KB</text>
       <path class="ln" d="M190 82H270"/><text class="s" x="200" y="74">paged in</text><text class="s" x="200" y="98">as needed</text>
@@ -148,7 +157,7 @@ She looks at you as if you were insane.
       <text class="t" x="480" y="18">2026 · zVibe on an FPGA board</text>
       <rect class="bx" x="480" y="34" width="190" height="96" rx="4"/><text class="t" x="494" y="58">flash</text><text x="494" y="82">interpreter</text><text x="494" y="102">story file, 128 KB</text>
       <path class="ln" d="M670 82H750"/><text class="s" x="680" y="74">read in</text><text class="s" x="680" y="98">place</text>
-      <rect class="ba" x="750" y="34" width="150" height="96" rx="4"/><text class="t" x="764" y="58">RAM, 32 KB</text><text x="764" y="82">8,670 B state</text><text class="s" x="764" y="102">+ buffers, stack</text><text class="s" x="764" y="118">no page loader</text>
+      <rect class="ba" x="750" y="34" width="150" height="96" rx="4"/><text class="t" x="764" y="58">RAM, 32 KB</text><text x="764" y="82">8,652 B state</text><text class="s" x="764" y="102">+ buffers, stack</text><text class="s" x="764" y="118">no page loader</text>
       <text x="0" y="170">Keep what changes in RAM.</text><text class="s" x="0" y="190">the same in both</text>
       <text x="0" y="222">Fetch the rest on demand.</text><text class="s" x="0" y="242">they paged from disk; flash can be addressed directly</text>
       <rect class="bg" x="480" y="158" width="420" height="88" rx="4"/><text class="t g" x="494" y="182">Where paging came back</text><text x="494" y="204">On the Arty, QSPI flash is slow enough that I added</text><text x="494" y="222">a 4 KB cache: 16-byte lines of firmware or story,</text><text x="494" y="240">fetched when needed. Infocom would recognize it.</text>
@@ -195,15 +204,15 @@ She looks at you as if you were insane.
   <h2>Leave the story in flash</h2>
   <p>Every story header names a boundary, <code>staticmem</code>. Addresses below it are writable: globals, the object tree, properties. The core copies that region to RAM and reads the rest from wherever the story lives, which on the boards is flash mapped into the address space (XIP, execute-in-place). On a desktop it is a file buffer. The Z-machine stack is separate. In July 2025 this split took peak RAM from 160 KB to about 25 KB.</p>
   <figure tabindex="0">
-    <svg viewBox="0 0 900 250" role="img" aria-label="Memory map of the bundled story: 8,670 bytes copied to RAM out of 131,072 bytes; the rest read from flash">
-      <text class="t" x="0" y="18">restaurant.z3 — 131,072 bytes, exactly the version 3 limit</text>
+    <svg viewBox="0 0 900 250" role="img" aria-label="Memory map of the bundled story: 8,652 bytes copied to RAM out of 130,048 bytes; the rest read from flash">
+      <text class="t" x="0" y="18">restaurant.z3 — 130,048 bytes, within 1 KB of the version 3 limit</text>
       <rect class="ba" x="0" y="32" width="74" height="46"/><rect class="bx" x="74" y="32" width="826" height="46"/>
       <text class="a" x="6" y="60">dynamic</text><text x="380" y="60">the rest: read from flash, not copied</text>
       <path class="ln" d="M37 78V128"/><path class="ln" d="M487 78V128"/>
-      <rect class="ba" x="0" y="130" width="230" height="86" rx="4"/><text class="t" x="14" y="153">RAM</text><text x="14" y="174">8,670 bytes of game state</text><text class="s" x="14" y="192">in a 16 KB default buffer</text><text class="s" x="14" y="207">no malloc on embedded targets</text>
+      <rect class="ba" x="0" y="130" width="230" height="86" rx="4"/><text class="t" x="14" y="153">RAM</text><text x="14" y="174">8,652 bytes of game state</text><text class="s" x="14" y="192">in a 16 KB default buffer</text><text class="s" x="14" y="207">no malloc on embedded targets</text>
       <rect class="bx" x="370" y="130" width="250" height="86" rx="4"/><text class="t" x="384" y="153">Flash, read in place</text><text x="384" y="174">QSPI · on-chip UFM · MCU flash</text><text class="s" x="384" y="192">code, text and dictionary</text>
       <path class="ln" d="M230 173H370"/><rect class="bg" x="262" y="152" width="78" height="42" rx="21"/><text class="g" x="284" y="178">core</text>
-      <text class="s" x="0" y="240">RAM block drawn wider than scale: 8,670 of 131,072 file bytes is under 7%.</text>
+      <text class="s" x="0" y="240">RAM block drawn wider than scale: 8,652 of 130,048 file bytes is under 7%.</text>
     </svg>
   </figure>
   <div class="three">
@@ -322,8 +331,8 @@ She looks at you as if you were insane.
   <div class="two game">
     <img src="docs/assets/restaurant-box.png" alt="Fan-made cover art for the bundled game" style="width:170px;border-radius:3px">
     <div>
-      <p>I needed a test story I could change and break, so it grew into a game of its own: a fan-made sequel to <i>The Hitchhiker's Guide to the Galaxy</i>, drawing on Infocom's surviving source for the sequel they never released. Built with Inform 6 and PunyInform. 42 points.</p>
-      <p>It fills a version 3 story file and carries opcode checks of its own, so scripted play catches regressions in several of them.</p>
+      <p>I needed a test story I could change and break, so it grew into a game of its own: a fan-made sequel to <i>The Hitchhiker's Guide to the Galaxy</i>, drawing on Infocom's surviving source for the sequel they never released. Built with Inform 6 and PunyInform. 42 points in the version 3 story. The version 4 file continues into an Act II, out of 54.</p>
+      <p>The version 3 story nearly fills the format and carries opcode checks of its own, so scripted play catches regressions in several of them.</p>
       <p><a href="https://github.com/emuck/zvibe/blob/main/docs/RESTAURANT_TEST_ENGINE.md">What the game tests, and what it doesn't →</a></p>
     </div>
   </div>

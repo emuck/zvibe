@@ -16,6 +16,11 @@ tests/*.z3
 !catalog/czech.z3
 !catalog/czech.z4
 !catalog/restaurant.z3
+!catalog/restaurant.z4
 
 # Ignore download caches and temp files
 size_cache.json
+
+# Decoded Restaurant walkthroughs are spoilers: only the wrapped .spoiler files are committed
+# (decode one to read it: python3 scripts/spoiler.py decode scripts/NAME.spoiler)
+scripts/restaurant-*.txt
